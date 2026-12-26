@@ -671,6 +671,9 @@ NATIVE_CXXFLAGS = [
     '-DTARGET_CONFIG_H="kernel/target.h"',
     "-std=c++23",
     "-fno-rtti",
+    # NDK r27's bionic exposes PAGE_SIZE as a macro, which collides with
+    # kernel::PAGE_SIZE; the project's minimum NDK expects the opt-out.
+    "-D__BIONIC_NO_PAGE_SIZE_MACRO",
 ]
 NATIVE_LDFLAGS = ["-fPIE", "-pie", "-pthread", "-flto", "-static-libstdc++"]
 

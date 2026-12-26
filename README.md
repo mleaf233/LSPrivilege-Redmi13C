@@ -2,6 +2,8 @@
 
 [中文](README_ZH.md)
 
+> **Special build note:** This workspace contains a local adaptation for **Redmi 13C 5G (`air`), Android 13, kernel `5.15.123-android13-8-00033-g39606e3309fc-ab10974680`**. It adds the matching kernel profile and local exploit/native build adjustments; it is not the upstream generic build. Other kernels or devices are untested — start from a clean reboot.
+
 LSPrivilege is a modular Android kernel privilege-escalation app for gaining temporary root on supported kernels and loading root managers such as KernelSU or APatch. It supports multiple exploit backends and currently ships CVE-2026-43499 and a clean-room CVE-2026-145930/DirtyWrap backend.
 
 ## Issue maintenance rules

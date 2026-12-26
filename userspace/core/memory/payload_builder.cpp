@@ -29,6 +29,15 @@ namespace {
         memcpy(bytes.data() + offset, &value, sizeof(value));
         return true;
     }
+
+    bool span_store32(std::span<std::byte> bytes, size_t offset,
+                      uint32_t value) noexcept {
+        if (offset > bytes.size() || sizeof(value) > bytes.size() - offset) {
+            return false;
+        }
+        memcpy(bytes.data() + offset, &value, sizeof(value));
+        return true;
+    }
 } // namespace
 
 namespace lsprivilege::memory {
@@ -51,6 +60,28 @@ namespace lsprivilege::memory {
                                  uintptr_t fake_task, uintptr_t fake_lock) noexcept {
         return span_store64(buffer, waiter_offset + task_offset, fake_task) &&
                span_store64(buffer, waiter_offset + lock_offset, fake_lock);
+    }
+
+    bool encode_compact_multicast_waiter(
+        std::span<std::byte> buffer, size_t waiter_offset, size_t task_offset,
+        size_t lock_offset, const WriteRequest &request,
+        const PayloadWriteLayout &layout, uintptr_t fake_task,
+        uintptr_t fake_lock, uint32_t waiter_prio) noexcept {
+        if (waiter_offset > buffer.size() || 0x58 > buffer.size() - waiter_offset)
+            return false;
+        if (!span_store64(buffer, waiter_offset + 0x00, 1) ||
+            !span_store64(buffer, waiter_offset + 0x08, 0) ||
+            !span_store64(buffer, waiter_offset + 0x10, 0) ||
+            !encode_compact_waiter(
+                {buffer.data() + waiter_offset, kCompactWaiterBytes}, request, layout) ||
+            !span_store64(buffer, waiter_offset + task_offset, fake_task) ||
+            !span_store64(buffer, waiter_offset + lock_offset, fake_lock) ||
+            !span_store32(buffer, waiter_offset + 0x40, 0) ||
+            !span_store32(buffer, waiter_offset + 0x44, waiter_prio) ||
+            !span_store64(buffer, waiter_offset + 0x48, 0) ||
+            !span_store64(buffer, waiter_offset + 0x50, 0))
+            return false;
+        return true;
     }
 
     PayloadWriteLayout payload_write_layout(

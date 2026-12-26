@@ -59,6 +59,15 @@ namespace lsprivilege::memory {
         std::span<std::byte> buffer, std::size_t waiter_offset,
         std::size_t task_offset, std::size_t lock_offset, std::uintptr_t fake_task,
         std::uintptr_t fake_lock) noexcept;
+
+    /* Stamp the multicast waiter with the same compact pi_tree write arm the
+     * page builder uses for the other transports; leaf requests use value 0. */
+    [[nodiscard]] bool encode_compact_multicast_waiter(
+        std::span<std::byte> buffer, std::size_t waiter_offset,
+        std::size_t task_offset, std::size_t lock_offset,
+        const WriteRequest &request, const PayloadWriteLayout &layout,
+        std::uintptr_t fake_task, std::uintptr_t fake_lock,
+        std::uint32_t waiter_prio) noexcept;
 } // namespace lsprivilege::memory
 
 namespace lsprivilege::memory {

@@ -129,8 +129,11 @@ namespace lsprivilege::race {
                     if (race->consumer_stop.load() ||
                         race->consumer_go.load() != seq)
                         break;
-                    race->consumer_calls.fetch_add(1);
+                    /* Publish in-flight before the call counter: the route waits
+                     * for calls > 0 and must never observe that count while the
+                     * consumer has not yet completed its sched_setattr. */
                     race->consumer_inflight.store(1);
+                    race->consumer_calls.fetch_add(1);
                     errno = 0;
                     /* rotate the nice every call; (calls%19)+1 is what makes
                  * sched_setattr succeed on 6.1 compact */

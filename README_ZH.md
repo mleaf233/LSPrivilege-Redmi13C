@@ -2,6 +2,8 @@
 
 [English](README.md)
 
+> **特调说明**：本工作区针对 **Redmi 13C 5G（air）/ Android 13 / 内核 `5.15.123-android13-8-00033-g39606e3309fc-ab10974680`** 做了本地适配，增加了对应 kernel profile 以及 native 利用/构建调整；不是上游通用版本。其他内核或设备未验证，请从干净重启后测试。
+
 LSPrivilege 是一款面向 Android 的模块化内核临时提权工具，用于在支持的内核上获取临时 root 并加载 KernelSU、APatch 等 root 管理器。项目支持多个漏洞利用后端，当前已内置 CVE-2026-43499 以及洁净室实现的 CVE-2026-145930/DirtyWrap 后端。
 
 ## Issue 维护规则
